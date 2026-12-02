@@ -1,0 +1,9 @@
+.DS_Store
+
+/build/
+/output/
+/educate_main
+*.o
+*.dSYM/
+
+/.vscode/
