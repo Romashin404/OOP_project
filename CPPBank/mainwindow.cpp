@@ -11,6 +11,8 @@ MainWindow::MainWindow(QWidget *parent)
     connect(ui->logoutButton, &QPushButton::clicked, this, &MainWindow::onLogoutButtonClicked);
     connect(ui->depositButton, &QPushButton::clicked, this, &MainWindow::onDepositButtonClicked);
     connect(ui->withdrawButton, &QPushButton::clicked, this, &MainWindow::onWithdrawButtonClicked);
+    connect(ui->historyListButton, &QPushButton::clicked, this, &MainWindow::onHistoryListButtonClicked);
+    connect(ui->backToAccPageButton, &QPushButton::clicked, this, &MainWindow::onBackToAccPageButtonClicked);
 }
 
 MainWindow::~MainWindow()
@@ -81,4 +83,25 @@ void MainWindow::onWithdrawButtonClicked()
             ui->operationMessageLabel->setText("Сумма неположительная или превышает баланс");
         }
     }
+}
+
+void MainWindow::onHistoryListButtonClicked()
+{
+    ui->amountEdit->clear();
+    ui->operationMessageLabel->clear();
+    ui->screenStack->setCurrentWidget(ui->historyListPage);
+    ui->historyListWidget->clear();
+    if (user.getHistory().empty()) {
+        ui->historyListWidget->addItem("Операций пока нет");
+    }
+    else {
+        for (const auto& entry : user.getHistory()) {
+            ui->historyListWidget->addItem(QString::fromStdString(entry));
+        }
+    }
+}
+
+void MainWindow::onBackToAccPageButtonClicked()
+{
+    ui->screenStack->setCurrentWidget(ui->accountPage);
 }

@@ -12,6 +12,7 @@ qt_add_executable(CPPBank
     mainwindow.h
     mainwindow.ui
     bankaccount.h bankaccount.cpp
+    transaction.h transaction.cpp
 )
 
 target_link_libraries(CPPBank

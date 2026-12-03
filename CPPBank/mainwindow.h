@@ -23,6 +23,8 @@ private slots:
     void onLogoutButtonClicked();
     void onDepositButtonClicked();
     void onWithdrawButtonClicked();
+    void onHistoryListButtonClicked();
+    void onBackToAccPageButtonClicked();
 
 private:
     Ui::MainWindow *ui;

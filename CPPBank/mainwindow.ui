@@ -19,7 +19,7 @@
      <rect>
       <x>270</x>
       <y>20</y>
-      <width>125</width>
+      <width>181</width>
       <height>251</height>
      </rect>
     </property>
@@ -99,8 +99,8 @@
        <rect>
         <x>10</x>
         <y>0</y>
-        <width>110</width>
-        <height>206</height>
+        <width>150</width>
+        <height>238</height>
        </rect>
       </property>
       <layout class="QVBoxLayout" name="verticalLayout">
@@ -146,6 +146,13 @@
         </widget>
        </item>
        <item>
+        <widget class="QPushButton" name="historyListButton">
+         <property name="text">
+          <string>История операций</string>
+         </property>
+        </widget>
+       </item>
+       <item>
         <widget class="QLabel" name="operationMessageLabel">
          <property name="text">
           <string/>
@@ -159,6 +166,30 @@
         <widget class="QPushButton" name="logoutButton">
          <property name="text">
           <string>Выйти</string>
+         </property>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+    </widget>
+    <widget class="QWidget" name="historyListPage">
+     <widget class="QWidget" name="">
+      <property name="geometry">
+       <rect>
+        <x>0</x>
+        <y>10</y>
+        <width>171</width>
+        <height>235</height>
+       </rect>
+      </property>
+      <layout class="QVBoxLayout" name="verticalLayout_3">
+       <item>
+        <widget class="QListWidget" name="historyListWidget"/>
+       </item>
+       <item>
+        <widget class="QPushButton" name="backToAccPageButton">
+         <property name="text">
+          <string>Назад &lt;-</string>
          </property>
         </widget>
        </item>
