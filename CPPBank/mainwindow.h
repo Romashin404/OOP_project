@@ -2,6 +2,7 @@
 #define MAINWINDOW_H
 
 #include <QMainWindow>
+#include "bankaccount.h"
 
 QT_BEGIN_NAMESPACE
 namespace Ui {
@@ -19,8 +20,12 @@ public:
 
 private slots:
     void onLoginButtonClicked();
+    void onLogoutButtonClicked();
+    void onDepositButtonClicked();
+    void onWithdrawButtonClicked();
 
 private:
     Ui::MainWindow *ui;
+    BankAccount user{"Michail Ovsyannikov", "1234567891234567", "1234"};
 };
 #endif // MAINWINDOW_H

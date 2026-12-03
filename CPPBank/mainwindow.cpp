@@ -6,7 +6,11 @@ MainWindow::MainWindow(QWidget *parent)
     , ui(new Ui::MainWindow)
 {
     ui->setupUi(this);
+    ui->screenStack->setCurrentWidget(ui->loginPage);
     connect(ui->loginButton, &QPushButton::clicked, this, &MainWindow::onLoginButtonClicked);
+    connect(ui->logoutButton, &QPushButton::clicked, this, &MainWindow::onLogoutButtonClicked);
+    connect(ui->depositButton, &QPushButton::clicked, this, &MainWindow::onDepositButtonClicked);
+    connect(ui->withdrawButton, &QPushButton::clicked, this, &MainWindow::onWithdrawButtonClicked);
 }
 
 MainWindow::~MainWindow()
@@ -16,6 +20,65 @@ MainWindow::~MainWindow()
 
 void MainWindow::onLoginButtonClicked()
 {
-
+    if (user.authenticate(ui->cardNumberEdit->text().toStdString(), ui->pinEdit->text().toStdString())) {
+        ui->errorLabel->clear();
+        ui->balanceLabel->setText("Баланс: " + QString::number(user.getBalance()) + " руб.");
+        ui->screenStack->setCurrentWidget(ui->accountPage);
+        ui->pinEdit->clear();
+    }
+    else {
+        ui->errorLabel->setText("Неверный номер карты или PIN");
+        ui->pinEdit->clear();
+    }
 }
 
+void MainWindow::onLogoutButtonClicked()
+{
+    ui->amountEdit->clear();
+    ui->operationMessageLabel->clear();
+    ui->cardNumberEdit->clear();
+    ui->pinEdit->clear();
+    ui->errorLabel->clear();
+    ui->screenStack->setCurrentWidget(ui->loginPage);
+    ui->cardNumberEdit->setFocus();
+}
+
+void MainWindow::onDepositButtonClicked()
+{
+    bool ok = false;
+    int amount = ui->amountEdit->text().toInt(&ok);
+    if (ok == false) {
+        ui->operationMessageLabel->setText("Введите целую сумму в рублях");
+        return;
+    }
+    else {
+        if (user.deposit(amount)) {
+            ui->balanceLabel->setText("Баланс: " + QString::number(user.getBalance()) + " руб.");
+            ui->operationMessageLabel->setText("Счёт пополнен");
+            ui->amountEdit->clear();
+        }
+        else {
+            ui->operationMessageLabel->setText("Сумма неположительная или превышает допустимый баланс");
+        }
+    }
+}
+
+void MainWindow::onWithdrawButtonClicked()
+{
+    bool ok = false;
+    int amount = ui->amountEdit->text().toInt(&ok);
+    if (ok == false) {
+        ui->operationMessageLabel->setText("Введите целую сумму в рублях");
+        return;
+    }
+    else {
+        if (user.withdraw(amount)) {
+            ui->balanceLabel->setText("Баланс: " + QString::number(user.getBalance()) + " руб.");
+            ui->operationMessageLabel->setText("Средства сняты");
+            ui->amountEdit->clear();
+        }
+        else {
+            ui->operationMessageLabel->setText("Сумма неположительная или превышает баланс");
+        }
+    }
+}
