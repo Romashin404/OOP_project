@@ -13,6 +13,15 @@ qt_add_executable(CPPBank
     mainwindow.ui
     bankaccount.h bankaccount.cpp
     transaction.h transaction.cpp
+    deposittransaction.h deposittransaction.cpp
+    withdrawtransaction.h withdrawtransaction.cpp
+)
+
+set_target_properties(CPPBank PROPERTIES AUTORCC ON)
+
+target_sources(CPPBank
+    PRIVATE
+        resources.qrc
 )
 
 target_link_libraries(CPPBank
