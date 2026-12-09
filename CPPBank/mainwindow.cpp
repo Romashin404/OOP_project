@@ -22,9 +22,9 @@ MainWindow::~MainWindow()
 
 void MainWindow::onLoginButtonClicked()
 {
-    if (user.authenticate(ui->cardNumberEdit->text().toStdString(), ui->pinEdit->text().toStdString())) {
+    if (atm.login(ui->cardNumberEdit->text().toStdString(), ui->pinEdit->text().toStdString())) {
         ui->errorLabel->clear();
-        ui->balanceLabel->setText("Баланс: " + QString::number(user.getBalance()) + " руб.");
+        ui->balanceLabel->setText("Баланс: " + QString::number(atm.getBalance()) + " руб.");
         ui->screenStack->setCurrentWidget(ui->accountPage);
         ui->pinEdit->clear();
     }
@@ -36,7 +36,9 @@ void MainWindow::onLoginButtonClicked()
 
 void MainWindow::onLogoutButtonClicked()
 {
+    atm.logout();
     ui->amountEdit->clear();
+    ui->historyListWidget->clear();
     ui->operationMessageLabel->clear();
     ui->cardNumberEdit->clear();
     ui->pinEdit->clear();
@@ -54,8 +56,8 @@ void MainWindow::onDepositButtonClicked()
         return;
     }
     else {
-        if (user.deposit(amount)) {
-            ui->balanceLabel->setText("Баланс: " + QString::number(user.getBalance()) + " руб.");
+        if (atm.deposit(amount)) {
+            ui->balanceLabel->setText("Баланс: " + QString::number(atm.getBalance()) + " руб.");
             ui->operationMessageLabel->setText("Счёт пополнен");
             ui->amountEdit->clear();
         }
@@ -74,8 +76,8 @@ void MainWindow::onWithdrawButtonClicked()
         return;
     }
     else {
-        if (user.withdraw(amount)) {
-            ui->balanceLabel->setText("Баланс: " + QString::number(user.getBalance()) + " руб.");
+        if (atm.withdraw(amount)) {
+            ui->balanceLabel->setText("Баланс: " + QString::number(atm.getBalance()) + " руб.");
             ui->operationMessageLabel->setText("Средства сняты");
             ui->amountEdit->clear();
         }
@@ -91,12 +93,12 @@ void MainWindow::onHistoryListButtonClicked()
     ui->operationMessageLabel->clear();
     ui->screenStack->setCurrentWidget(ui->historyListPage);
     ui->historyListWidget->clear();
-    if (user.getHistory().empty()) {
+    if (atm.getHistory().empty()) {
         ui->historyListWidget->addItem("Операций пока нет");
     }
     else {
-        for (const auto& entry : user.getHistory()) {
-            ui->historyListWidget->addItem(QString::fromStdString(entry));
+        for (const auto& entry : atm.getHistory()) {
+            ui->historyListWidget->addItem(QString::fromStdString(entry->getDescription()));
         }
     }
 }

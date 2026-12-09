@@ -15,6 +15,7 @@ qt_add_executable(CPPBank
     transaction.h transaction.cpp
     deposittransaction.h deposittransaction.cpp
     withdrawtransaction.h withdrawtransaction.cpp
+    atm.h atm.cpp
 )
 
 set_target_properties(CPPBank PROPERTIES AUTORCC ON)

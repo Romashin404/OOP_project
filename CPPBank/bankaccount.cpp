@@ -1,9 +1,10 @@
 #include "bankaccount.h"
+#include "deposittransaction.h"
+#include "withdrawtransaction.h"
 #include <limits>
 
 BankAccount::BankAccount(std::string holder, std::string number, std::string pin_in)
-: card_holder(holder), card_number(number), pin(pin_in) {
-}
+: card_holder(holder), card_number(number), pin(pin_in) {}
 
 int BankAccount::getBalance() const {
     return balance;
@@ -18,7 +19,7 @@ bool BankAccount::deposit(int amount) {
     }
     else {
         balance += amount;
-        history.push_back("Пополнение: " + std::to_string(amount) + " руб. Баланс: " + std::to_string(balance) + " руб.");
+        history.push_back(std::make_unique<DepositTransaction>(amount, balance));
         return true;
     }
 }
@@ -29,12 +30,12 @@ bool BankAccount::withdraw(int amount) {
     }
     else {
         balance -= amount;
-        history.push_back("Снятие: " + std::to_string(amount) + " руб. Баланс: " + std::to_string(balance) + " руб.");
+        history.push_back(std::make_unique<WithdrawTransaction>(amount, balance));
         return true;
     }
 }
 
-const std::vector<std::string>& BankAccount::getHistory() const {
+const std::vector<std::unique_ptr<Transaction>>& BankAccount::getHistory() const {
     return history;
 }
 

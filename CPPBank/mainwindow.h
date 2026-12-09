@@ -2,7 +2,7 @@
 #define MAINWINDOW_H
 
 #include <QMainWindow>
-#include "bankaccount.h"
+#include "atm.h"
 
 QT_BEGIN_NAMESPACE
 namespace Ui {
@@ -28,6 +28,6 @@ private slots:
 
 private:
     Ui::MainWindow *ui;
-    BankAccount user{"Michail Ovsyannikov", "1234567891234567", "1234"};
+    ATM atm;
 };
 #endif // MAINWINDOW_H
