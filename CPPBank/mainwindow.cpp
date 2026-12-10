@@ -1,5 +1,10 @@
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
+#include <stdexcept>
+#include <QStandardPaths>
+#include <QDir>
+#include <QMessageBox>
+#include <sodium.h>
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -7,6 +12,39 @@ MainWindow::MainWindow(QWidget *parent)
 {
     ui->setupUi(this);
     ui->screenStack->setCurrentWidget(ui->loginPage);
+
+    if (sodium_init() < 0) {
+        QMessageBox::critical(this, "Ошибка хэширования", "Не удалось инициализировать библиотеку для хэширования");
+        ui->loginButton->setEnabled(false);
+        return;
+    }
+
+    QString dataPath = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+
+    if (dataPath.isEmpty()) {
+        QMessageBox::critical(this, "Ошибка базы данных (SQL)", "Не удалось определить папку для хранения данных");
+        ui->loginButton->setEnabled(false);
+        return;
+    }
+
+    if (QDir().mkpath(dataPath) == false) {
+        QMessageBox::critical(this, "Ошибка базы данных (SQL)", "Не удалось создать папку для хранения данных");
+        ui->loginButton->setEnabled(false);
+        return;
+    }
+
+    if (database.open(dataPath + "/cppbank.sqlite") == false) {
+        QMessageBox::critical(this, "Ошибка базы данных (SQL)", "Не удалось открыть файл базы данных");
+        ui->loginButton->setEnabled(false);
+        return;
+    }
+
+    if (database.initialize() == false) {
+        QMessageBox::critical(this, "Ошибка базы данных (SQL)", "Не удалось обработать таблицы базы данных");
+        ui->loginButton->setEnabled(false);
+        return;
+    }
+
     connect(ui->loginButton, &QPushButton::clicked, this, &MainWindow::onLoginButtonClicked);
     connect(ui->logoutButton, &QPushButton::clicked, this, &MainWindow::onLogoutButtonClicked);
     connect(ui->depositButton, &QPushButton::clicked, this, &MainWindow::onDepositButtonClicked);
@@ -22,15 +60,21 @@ MainWindow::~MainWindow()
 
 void MainWindow::onLoginButtonClicked()
 {
-    if (atm.login(ui->cardNumberEdit->text().toStdString(), ui->pinEdit->text().toStdString())) {
-        ui->errorLabel->clear();
-        ui->balanceLabel->setText("Баланс: " + QString::number(atm.getBalance()) + " руб.");
-        ui->screenStack->setCurrentWidget(ui->accountPage);
-        ui->pinEdit->clear();
+    try {
+        if (atm.login(ui->cardNumberEdit->text().toStdString(), ui->pinEdit->text().toStdString())) {
+            ui->errorLabel->clear();
+            ui->balanceLabel->setText("Баланс: " + QString::number(atm.getBalance()) + " руб.");
+            ui->screenStack->setCurrentWidget(ui->accountPage);
+            ui->pinEdit->clear();
+        }
+        else {
+            ui->errorLabel->setText("Неверный номер карты или PIN");
+            ui->pinEdit->clear();
+        }
     }
-    else {
-        ui->errorLabel->setText("Неверный номер карты или PIN");
-        ui->pinEdit->clear();
+    catch (const std::logic_error&) {
+        onLogoutButtonClicked();
+        ui->errorLabel->setText("Войдите в аккаунт повторно");
     }
 }
 
@@ -55,7 +99,7 @@ void MainWindow::onDepositButtonClicked()
         ui->operationMessageLabel->setText("Введите целую сумму в рублях");
         return;
     }
-    else {
+    try {
         if (atm.deposit(amount)) {
             ui->balanceLabel->setText("Баланс: " + QString::number(atm.getBalance()) + " руб.");
             ui->operationMessageLabel->setText("Счёт пополнен");
@@ -64,6 +108,10 @@ void MainWindow::onDepositButtonClicked()
         else {
             ui->operationMessageLabel->setText("Сумма неположительная или превышает допустимый баланс");
         }
+    }
+    catch(const std::logic_error&) {
+        onLogoutButtonClicked();
+        ui->errorLabel->setText("Войдите в аккаунт повторно");
     }
 }
 
@@ -75,7 +123,7 @@ void MainWindow::onWithdrawButtonClicked()
         ui->operationMessageLabel->setText("Введите целую сумму в рублях");
         return;
     }
-    else {
+    try {
         if (atm.withdraw(amount)) {
             ui->balanceLabel->setText("Баланс: " + QString::number(atm.getBalance()) + " руб.");
             ui->operationMessageLabel->setText("Средства сняты");
@@ -85,23 +133,34 @@ void MainWindow::onWithdrawButtonClicked()
             ui->operationMessageLabel->setText("Сумма неположительная или превышает баланс");
         }
     }
+    catch (const std::logic_error&) {
+        onLogoutButtonClicked();
+        ui->errorLabel->setText("Войдите в аккаунт повторно");
+    }
 }
 
 void MainWindow::onHistoryListButtonClicked()
 {
     ui->amountEdit->clear();
     ui->operationMessageLabel->clear();
-    ui->screenStack->setCurrentWidget(ui->historyListPage);
     ui->historyListWidget->clear();
-    if (atm.getHistory().empty()) {
-        ui->historyListWidget->addItem("Операций пока нет");
-    }
-    else {
-        for (const auto& entry : atm.getHistory()) {
-            ui->historyListWidget->addItem(QString::fromStdString(entry->getDescription()));
+    try {
+        if (atm.getHistory().empty()) {
+            ui->historyListWidget->addItem("Операций пока нет");
         }
+        else {
+            for (const auto& entry : atm.getHistory()) {
+                ui->historyListWidget->addItem(QString::fromStdString(entry->getDescription()));
+            }
+        }
+        ui->screenStack->setCurrentWidget(ui->historyListPage);
+    }
+    catch (const std::logic_error&){
+        onLogoutButtonClicked();
+        ui->errorLabel->setText("Войдите в аккаунт повторно");
     }
 }
+
 
 void MainWindow::onBackToAccPageButtonClicked()
 {

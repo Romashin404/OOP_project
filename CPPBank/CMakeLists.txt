@@ -1,7 +1,9 @@
 cmake_minimum_required(VERSION 3.19)
 project(CPPBank LANGUAGES CXX)
 
-find_package(Qt6 6.5 REQUIRED COMPONENTS Core Widgets)
+find_package(Qt6 6.5 REQUIRED COMPONENTS Core Widgets Sql)
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(SODIUM REQUIRED IMPORTED_TARGET libsodium)
 
 qt_standard_project_setup()
 
@@ -16,6 +18,8 @@ qt_add_executable(CPPBank
     deposittransaction.h deposittransaction.cpp
     withdrawtransaction.h withdrawtransaction.cpp
     atm.h atm.cpp
+    database.h database.cpp
+    pintohash.h pintohash.cpp
 )
 
 set_target_properties(CPPBank PROPERTIES AUTORCC ON)
@@ -29,6 +33,8 @@ target_link_libraries(CPPBank
     PRIVATE
         Qt::Core
         Qt::Widgets
+        Qt::Sql
+        PkgConfig::SODIUM
 )
 
 install(TARGETS CPPBank
