@@ -1,13 +1,16 @@
 #ifndef ATM_H
 #define ATM_H
 #include "bankaccount.h"
+#include "database.h"
+#include <memory>
 
 class ATM
 {
-    BankAccount account{"Michail Ovsyannikov", "1234567891234567", "1234"};
+    std::unique_ptr<BankAccount> account;
     bool authenticated = false;
+    Database& database;
 public:
-    ATM();
+    explicit ATM(Database& database); //запрещает компилятору использовать этот конструктор для неявного преобразования Database в ATM
     bool login(const std::string& card_number, const std::string& PIN);
     void logout();
     bool deposit(int amount);

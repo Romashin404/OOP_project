@@ -3,8 +3,12 @@
 #include "withdrawtransaction.h"
 #include <limits>
 
-BankAccount::BankAccount(std::string holder, std::string number, std::string pin_in)
-: card_holder(holder), card_number(number), pin(pin_in) {}
+//Старый вариант с открытым PIN
+//BankAccount::BankAccount(std::string holder, std::string number, std::string pin_in)
+//  : card_holder(holder), card_number(number), pin(pin_in) {}
+
+BankAccount::BankAccount(const AccountData& data)
+    : id(data.id), card_holder(data.holder), card_number(data.cardNumber), balance(data.balance) {}
 
 int BankAccount::getBalance() const {
     return balance;
@@ -39,15 +43,19 @@ const std::vector<std::unique_ptr<Transaction>>& BankAccount::getHistory() const
     return history;
 }
 
-bool BankAccount::authenticate(const std::string& number, const std::string& pin_in) const {
-    if (number == card_number && pin_in == pin) {
-        return true;
-    }
-    else {
-        return false;
-    }
-}
+//bool BankAccount::authenticate(const std::string& number, const std::string& pin_in) const {
+//    if (number == card_number && pin_in == pin) {
+//        return true;
+//    }
+//    else {
+//        return false;
+//    }
+//}
 
 std::string BankAccount::getCardHolder() const {
     return card_holder;
+}
+
+std::int64_t BankAccount::getId() const {
+    return id;
 }

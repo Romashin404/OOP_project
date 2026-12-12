@@ -20,6 +20,7 @@ qt_add_executable(CPPBank
     atm.h atm.cpp
     database.h database.cpp
     pintohash.h pintohash.cpp
+    accountdata.h
 )
 
 set_target_properties(CPPBank PROPERTIES AUTORCC ON)

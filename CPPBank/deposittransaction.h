@@ -12,4 +12,4 @@ public:
 };
 
 
-#endif // DEPOSITTRANSACTION_H
+#endif

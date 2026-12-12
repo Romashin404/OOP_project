@@ -10,4 +10,4 @@ public:
     std::string getDescription() const override;
 };
 
-#endif // WITHDRAWTRANSACTION_H
+#endif

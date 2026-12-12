@@ -4,16 +4,22 @@
 #include <vector>
 #include <memory> //для unique_ptr и make_unique
 #include "transaction.h"
+#include "accountdata.h"
 
 class BankAccount
 {
+    std::int64_t id = 0;
     std::string card_holder;
     const std::string card_number;
-    std::string pin;
+    //std::string pin;
     int balance = 0;
     std::vector<std::unique_ptr<Transaction>> history;
 public:
-    BankAccount(std::string holder, std::string number, std::string pin_in);
+    //BankAccount(std::string holder, std::string number, std::string pin_in);
+
+    explicit BankAccount(const AccountData& data);
+
+    std::int64_t getId() const;
 
     int getBalance() const;
 
@@ -23,9 +29,9 @@ public:
 
     const std::vector<std::unique_ptr<Transaction>>& getHistory() const; //теперь выводится по указателям на транзакции
 
-    bool authenticate(const std::string& number, const std::string& pin_in) const;
+    //bool authenticate(const std::string& number, const std::string& pin_in) const;
 
     std::string getCardHolder() const;
 };
 
-#endif // BANKACCOUNT_H
+#endif

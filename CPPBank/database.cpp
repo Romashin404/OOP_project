@@ -1,5 +1,6 @@
 #include "database.h"
 #include <QSqlQuery>
+#include <stdexcept>
 
 Database::Database() {}
 
@@ -52,4 +53,61 @@ bool Database::createAccount(const QString& holder, const QString& cardNumber, c
     query.bindValue(":hash", pinHash);
 
     return query.exec();
+}
+
+bool Database::accountExists(const QString& cardNumber) {
+    if (db.isOpen() == false) {
+        throw std::runtime_error("Не удалось открыть базу данных");
+    }
+    QSqlQuery query(db);
+    if (query.prepare("SELECT 1 FROM accounts WHERE card_number = :number LIMIT 1") == false) {
+        throw std::runtime_error("Не удалось подготовить запрос");
+    }
+    query.bindValue(":number", cardNumber);
+
+    if (query.exec() == false) {
+        throw std::runtime_error("Не удалось выполнить запрос");
+    }
+
+    return query.next();
+}
+
+bool Database::findAccount(const QString& cardNumber, AccountData& result) {
+
+    if (db.isOpen() == false) {
+        throw std::runtime_error("Не удалось открыть базу данных");
+    }
+
+    QSqlQuery query(db);
+
+    if (query.prepare("SELECT id, card_holder, card_number, pin_hash, balance "
+                      "FROM accounts "
+                      "WHERE card_number = :number "
+                      "LIMIT 1") == false) {
+        throw std::runtime_error("Не удалось подготовить запрос");
+    }
+
+    query.bindValue(":number", cardNumber);
+
+    if (query.exec() == false) {
+        throw std::runtime_error("Не удалось выполнить запрос");
+    }
+
+    if (query.next() == false) {
+        return false;
+    }
+    else {
+        AccountData found;
+        bool ok = false;
+        found.id = query.value(0).toLongLong();
+        found.holder = query.value(1).toString().toStdString();
+        found.cardNumber = query.value(2).toString().toStdString();
+        found.pinHash = query.value(3).toString().toStdString();
+        found.balance = query.value(4).toInt(&ok);
+        if (!ok) {
+            throw std::runtime_error("Не удалось прочитать баланс");
+        }
+        result = found;
+        return true;
+    }
 }

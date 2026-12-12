@@ -29,7 +29,7 @@ private slots:
 
 private:
     Ui::MainWindow *ui;
-    ATM atm;
     Database database;
+    ATM atm;
 };
-#endif // MAINWINDOW_H
+#endif

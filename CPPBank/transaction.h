@@ -13,4 +13,4 @@ public:
     virtual std::string getDescription() const = 0;
 };
 
-#endif // TRANSACTION_H
+#endif

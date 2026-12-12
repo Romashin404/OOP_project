@@ -1,15 +1,32 @@
 #include "atm.h"
 #include <stdexcept>
+#include "pintohash.h"
 
-ATM::ATM() {}
+ATM::ATM(Database& database) : database(database){}
 
 bool ATM::login(const std::string& card_number, const std::string& PIN) {
-    authenticated = account.authenticate(card_number, PIN);
+    logout();
+
+    AccountData found;
+
+    if (database.findAccount(QString::fromStdString(card_number), found) == false) {
+        return false;
+    }
+
+    if (PinToHash::verifyPIN(PIN, found.pinHash) == false) {
+        return false;
+    }
+
+    account = std::make_unique<BankAccount>(found);
+
+    authenticated = true;
+
     return authenticated;
 }
 
 void ATM::logout() {
     authenticated = false;
+    account.reset();
 }
 
 bool ATM::deposit(int amount) {
@@ -17,7 +34,7 @@ bool ATM::deposit(int amount) {
         return false;
     }
     else {
-        return account.deposit(amount);
+        return account->deposit(amount);
     }
 }
 
@@ -26,7 +43,7 @@ bool ATM::withdraw(int amount) {
         return false;
     }
     else {
-        return account.withdraw(amount);
+        return account->withdraw(amount);
     }
 }
 
@@ -35,7 +52,7 @@ int ATM::getBalance() const {
         throw std::logic_error("Пользователь не авторизован");
     }
     else {
-        return account.getBalance();
+        return account->getBalance();
     }
 }
 
@@ -44,6 +61,6 @@ const std::vector<std::unique_ptr<Transaction>>& ATM::getHistory() const {
         throw std::logic_error("Пользователь не авторизован");
     }
     else {
-        return account.getHistory();
+        return account->getHistory();
     }
 }

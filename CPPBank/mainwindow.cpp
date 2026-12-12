@@ -5,10 +5,12 @@
 #include <QDir>
 #include <QMessageBox>
 #include <sodium.h>
+#include "pintohash.h"
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
     , ui(new Ui::MainWindow)
+    , atm(database)
 {
     ui->setupUi(this);
     ui->screenStack->setCurrentWidget(ui->loginPage);
@@ -45,6 +47,21 @@ MainWindow::MainWindow(QWidget *parent)
         return;
     }
 
+    try {
+        QString cardNumber = "1111111111111111";
+        if (database.accountExists(cardNumber) == false) {
+            QString hash = QString::fromStdString(PinToHash::hashPIN("0376"));
+            if (database.createAccount("DEMYANOV ROMAN", cardNumber, hash) == false) {
+                throw std::runtime_error("Не удалось создать тестовый счёт");
+            }
+        }
+    }
+    catch (const std::runtime_error&) {
+        QMessageBox::critical(this, "Ошибка подготовки данных", "Не удалось подготовить тестовый счёт");
+        ui->loginButton->setEnabled(false);
+        return;
+    }
+
     connect(ui->loginButton, &QPushButton::clicked, this, &MainWindow::onLoginButtonClicked);
     connect(ui->logoutButton, &QPushButton::clicked, this, &MainWindow::onLogoutButtonClicked);
     connect(ui->depositButton, &QPushButton::clicked, this, &MainWindow::onDepositButtonClicked);
@@ -75,6 +92,10 @@ void MainWindow::onLoginButtonClicked()
     catch (const std::logic_error&) {
         onLogoutButtonClicked();
         ui->errorLabel->setText("Войдите в аккаунт повторно");
+    }
+    catch (const std::runtime_error&) {
+        onLogoutButtonClicked();
+        ui->errorLabel->setText("Ошибка базы данных");
     }
 }
 

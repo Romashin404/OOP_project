@@ -9,4 +9,4 @@ public:
     static bool verifyPIN(const std::string& pin, const std::string& hash);
 };
 
-#endif // PINTOHASH_H
+#endif
