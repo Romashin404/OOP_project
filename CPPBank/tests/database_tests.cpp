@@ -27,7 +27,6 @@ void BankTests::missingAccount()
 
 void BankTests::invalidBalance()
 {
-    // SQLite допускает текст в INTEGER. Ошибочный остаток нельзя принять за ноль.
     QSqlQuery query;
     QVERIFY(query.exec("UPDATE accounts SET balance = 'n/a'"));
     QVERIFY_THROWS_EXCEPTION(std::runtime_error, db.loadAccounts());
@@ -49,7 +48,6 @@ void BankTests::unreadableHistory()
     QCOMPARE(atm.login(card, "0123"), LoginResult::Success);
     QVERIFY(atm.deposit(100));
 
-    // Старая запись испорчена. Новая операция уже сохранена к моменту чтения истории.
     QSqlQuery query;
     QVERIFY(query.exec("UPDATE transactions SET " + column + " = 'n/a'"));
     if (change > 0) {
@@ -75,7 +73,6 @@ void BankTests::readerPreventsCommit()
     QVERIFY(settings.exec("PRAGMA busy_timeout = 0"));
     settings.finish();
 
-    // В обычном режиме SQLite открытый читатель мешает завершить запись.
     auto removeReader = qScopeGuard([] { QSqlDatabase::removeDatabase("reader"); });
     {
         auto reader = QSqlDatabase::addDatabase("QSQLITE", "reader");

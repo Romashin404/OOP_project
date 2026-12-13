@@ -27,4 +27,4 @@ private:
     void updateBlockStatuses();
 };
 
-#endif // ADMINDIALOG_H
+#endif

@@ -196,7 +196,6 @@ void WindowTests::readOnlyAccount()
 
 void WindowTests::oldDatabase()
 {
-    // В первой версии таблицы ещё не было счётчика попыток и времени блокировки.
     {
         auto old = QSqlDatabase::addDatabase("QSQLITE", "oldVersion");
         old.setDatabaseName(path + "/cppbank.sqlite");

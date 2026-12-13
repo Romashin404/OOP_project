@@ -16,7 +16,7 @@ class ATM
     std::unique_ptr<BankAccount> account;
     Database& database;
 public:
-    explicit ATM(Database& database); //запрещает компилятору использовать этот конструктор для неявного преобразования Database в ATM
+    explicit ATM(Database& database);
     LoginResult login(const std::string& card_number, const std::string& PIN);
     void logout();
     bool deposit(int amount);
@@ -25,4 +25,4 @@ public:
     const std::vector<std::unique_ptr<Transaction>>& getHistory() const;
 };
 
-#endif // ATM_H
+#endif

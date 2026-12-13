@@ -6,7 +6,6 @@
 #include <QSqlQuery>
 #include <QTableWidget>
 
-// Диалоги ввода открываются по очереди внутри вызова click().
 static void answer(QPushButton* button, QStringList replies)
 {
     QTimer timer;

@@ -73,7 +73,6 @@ void BankTests::lockExpires()
     QVERIFY(client.blocked >= start + 60);
     QVERIFY(client.blocked <= QDateTime::currentSecsSinceEpoch() + 60);
 
-    // Минута прошла. Первая ошибка снова считается первой.
     db.updateLoginAttempts(client.id, 3, start - 1);
     QCOMPARE(atm.login(card, "0000"), LoginResult::InvalidPin);
     QCOMPARE(atm.login(card, "0123"), LoginResult::Success);

@@ -24,4 +24,4 @@ public:
     void updatePinHash(std::int64_t accountId, const QString& pinHash);
 };
 
-#endif // DATABASE_H
+#endif
