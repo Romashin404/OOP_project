@@ -9,6 +9,8 @@ struct AccountData {
     std::string cardNumber;
     std::string pinHash;
     int balance = 0;
+    int failedAttempts = 0;
+    long long blocked = 0;
 };
 
 #endif

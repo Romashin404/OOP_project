@@ -17,7 +17,7 @@ class BankAccount
 public:
     //BankAccount(std::string holder, std::string number, std::string pin_in);
 
-    explicit BankAccount(const AccountData& data);
+    explicit BankAccount(const AccountData& data, std::vector<std::unique_ptr<Transaction>> loadedHistory);
 
     std::int64_t getId() const;
 
@@ -32,6 +32,8 @@ public:
     //bool authenticate(const std::string& number, const std::string& pin_in) const;
 
     std::string getCardHolder() const;
+
+    void updateState(int newBalance, std::vector<std::unique_ptr<Transaction>> loadedHistory);
 };
 
 #endif

@@ -1,5 +1,6 @@
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
+#include "admindialog.h"
 #include <stdexcept>
 #include <QStandardPaths>
 #include <QDir>
@@ -68,6 +69,11 @@ MainWindow::MainWindow(QWidget *parent)
     connect(ui->withdrawButton, &QPushButton::clicked, this, &MainWindow::onWithdrawButtonClicked);
     connect(ui->historyListButton, &QPushButton::clicked, this, &MainWindow::onHistoryListButtonClicked);
     connect(ui->backToAccPageButton, &QPushButton::clicked, this, &MainWindow::onBackToAccPageButtonClicked);
+    connect(ui->adminPanelButton, &QPushButton::clicked, this, [this] {
+        onLogoutButtonClicked();
+        AdminDialog dialog(database, this);
+        dialog.exec();
+    });
 }
 
 MainWindow::~MainWindow()
@@ -78,20 +84,25 @@ MainWindow::~MainWindow()
 void MainWindow::onLoginButtonClicked()
 {
     try {
-        if (atm.login(ui->cardNumberEdit->text().toStdString(), ui->pinEdit->text().toStdString())) {
+        LoginResult result = atm.login(ui->cardNumberEdit->text().toStdString(), ui->pinEdit->text().toStdString());
+        if (result == LoginResult::Success) {
             ui->errorLabel->clear();
             ui->balanceLabel->setText("Баланс: " + QString::number(atm.getBalance()) + " руб.");
             ui->screenStack->setCurrentWidget(ui->accountPage);
             ui->pinEdit->clear();
         }
-        else {
-            ui->errorLabel->setText("Неверный номер карты или PIN");
+        else if (result == LoginResult::InvalidCard) {
+            ui->errorLabel->setText("Неизвестный номер карты");
             ui->pinEdit->clear();
         }
-    }
-    catch (const std::logic_error&) {
-        onLogoutButtonClicked();
-        ui->errorLabel->setText("Войдите в аккаунт повторно");
+        else if (result == LoginResult::InvalidPin) {
+            ui->errorLabel->setText("Неверный PIN");
+            ui->pinEdit->clear();
+        }
+        else if (result == LoginResult::Blocked) {
+            ui->errorLabel->setText("Вход временно ограничен. \nПопробуйте еще раз через минуту");
+            ui->pinEdit->clear();
+        }
     }
     catch (const std::runtime_error&) {
         onLogoutButtonClicked();
@@ -120,6 +131,7 @@ void MainWindow::onDepositButtonClicked()
         ui->operationMessageLabel->setText("Введите целую сумму в рублях");
         return;
     }
+
     try {
         if (atm.deposit(amount)) {
             ui->balanceLabel->setText("Баланс: " + QString::number(atm.getBalance()) + " руб.");
@@ -130,9 +142,10 @@ void MainWindow::onDepositButtonClicked()
             ui->operationMessageLabel->setText("Сумма неположительная или превышает допустимый баланс");
         }
     }
-    catch(const std::logic_error&) {
+    catch (const std::runtime_error&) {
         onLogoutButtonClicked();
-        ui->errorLabel->setText("Войдите в аккаунт повторно");
+
+        QMessageBox::critical(this, "Ошибка операции", "Не удалось обновить данные");
     }
 }
 
@@ -154,9 +167,10 @@ void MainWindow::onWithdrawButtonClicked()
             ui->operationMessageLabel->setText("Сумма неположительная или превышает баланс");
         }
     }
-    catch (const std::logic_error&) {
+    catch (const std::runtime_error&) {
         onLogoutButtonClicked();
-        ui->errorLabel->setText("Войдите в аккаунт повторно");
+
+        QMessageBox::critical(this, "Ошибка операции", "Не удалось обновить данные");
     }
 }
 

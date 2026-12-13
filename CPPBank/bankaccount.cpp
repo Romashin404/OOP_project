@@ -2,13 +2,14 @@
 #include "deposittransaction.h"
 #include "withdrawtransaction.h"
 #include <limits>
+#include <utility>
 
 //Старый вариант с открытым PIN
 //BankAccount::BankAccount(std::string holder, std::string number, std::string pin_in)
 //  : card_holder(holder), card_number(number), pin(pin_in) {}
 
-BankAccount::BankAccount(const AccountData& data)
-    : id(data.id), card_holder(data.holder), card_number(data.cardNumber), balance(data.balance) {}
+BankAccount::BankAccount(const AccountData& data, std::vector<std::unique_ptr<Transaction>> loadedHistory)
+    : id(data.id), card_holder(data.holder), card_number(data.cardNumber), balance(data.balance), history(std::move(loadedHistory)) {}
 
 int BankAccount::getBalance() const {
     return balance;
@@ -58,4 +59,9 @@ std::string BankAccount::getCardHolder() const {
 
 std::int64_t BankAccount::getId() const {
     return id;
+}
+
+void BankAccount::updateState(int newBalance, std::vector<std::unique_ptr<Transaction>> loadedHistory) {
+    balance = newBalance;
+    history = std::move(loadedHistory);
 }

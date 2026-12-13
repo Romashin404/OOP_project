@@ -7,9 +7,7 @@ pkg_check_modules(SODIUM REQUIRED IMPORTED_TARGET libsodium)
 
 qt_standard_project_setup()
 
-qt_add_executable(CPPBank
-    WIN32 MACOSX_BUNDLE
-    main.cpp
+set(BANK_SOURCES
     mainwindow.cpp
     mainwindow.h
     mainwindow.ui
@@ -21,8 +19,10 @@ qt_add_executable(CPPBank
     database.h database.cpp
     pintohash.h pintohash.cpp
     accountdata.h
+    admindialog.h admindialog.cpp admindialog.ui
 )
 
+qt_add_executable(CPPBank WIN32 MACOSX_BUNDLE main.cpp ${BANK_SOURCES})
 set_target_properties(CPPBank PROPERTIES AUTORCC ON)
 
 target_sources(CPPBank
@@ -50,3 +50,22 @@ qt_generate_deploy_app_script(
     NO_UNSUPPORTED_PLATFORM_ERROR
 )
 install(SCRIPT ${deploy_script})
+
+option(BUILD_TESTING "Build CPPBank tests" OFF)
+if(BUILD_TESTING)
+    enable_testing()
+    find_package(Qt6 REQUIRED COMPONENTS Test)
+    add_executable(bank_tests
+        tests/bank_tests.h
+        tests/bank_tests.cpp
+        tests/database_tests.cpp
+        tests/admin_tests.cpp
+        tests/window_tests.cpp
+        ${BANK_SOURCES} resources.qrc
+    )
+    set_target_properties(bank_tests PROPERTIES AUTORCC ON)
+    target_include_directories(bank_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+    target_link_libraries(bank_tests PRIVATE Qt6::Test Qt6::Widgets Qt6::Sql PkgConfig::SODIUM)
+    add_test(NAME bank_tests COMMAND bank_tests -platform offscreen)
+    set_tests_properties(bank_tests PROPERTIES TIMEOUT 60)
+endif()
